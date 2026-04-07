@@ -285,10 +285,27 @@
 
         .products-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            grid-template-columns: repeat(2, 1fr);
             gap: 32px;
             max-width: 900px;
             margin: 0 auto;
+        }
+
+        .products-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+            max-width: 900px;
+            margin: 0 auto 40px;
+        }
+
+        .products-row.centered {
+            display: flex;
+            justify-content: center;
+        }
+
+        .products-row.centered .product-card {
+            max-width: 450px;
         }
 
         .product-card {
@@ -607,8 +624,18 @@
                 font-size: 36px;
             }
 
-            .products-grid {
+            .products-row {
                 grid-template-columns: 1fr;
+                max-width: 450px;
+            }
+
+            .products-row.centered {
+                display: flex;
+                justify-content: center;
+            }
+
+            .products-row.centered .product-card {
+                max-width: 100%;
             }
 
             .footer-grid {
@@ -791,16 +818,16 @@
     <main class="main">
         <div class="page-header">
             <h1 class="page-title">Our Products</h1>
-            <p class="page-subtitle">Premium Roblox tools and scripts for the ultimate gaming experience</p>
+            <p class="page-subtitle">Premium gaming tools for the ultimate experience</p>
         </div>
 
-        <div class="products-grid">
+        <div class="products-row">
             <div class="product-card">
                 <div class="product-badge">
                     <svg class="star-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                     </svg>
-                    <span>4.10</span>
+                    <span>5.0</span>
                 </div>
                 <div class="product-image">
                     <img src="https://github.com/ambrionsaves/imageuploads/blob/main/External%20Video%20THUMBNAIL1.png?raw=true" alt="Roblox External">
@@ -821,7 +848,30 @@
                     <svg class="star-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                     </svg>
-                    <span>3.70</span>
+                    <span>3.90</span>
+                </div>
+                <div class="product-image">
+                    <img src="https://github.com/ambrionsaves/imageuploads/blob/main/MinecraftCheatniga.png?raw=true" alt="Minecraft Hacked Client">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">Minecraft Hacked Client 1.20.1+ (JAVA)</h3>
+                    <p class="product-description">Premium Minecraft hacked client with extensive features for Java edition 1.20.1 and above.</p>
+                    <div class="product-footer">
+                        <span class="product-price">€0.00 EUR</span>
+                        <span class="product-stock">In Stock</span>
+                    </div>
+                    <a href="https://work.ink/2nvA/ambrion-mc-cheat" class="product-btn" target="_blank">Buy</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="products-row centered">
+            <div class="product-card">
+                <div class="product-badge">
+                    <svg class="star-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    <span>5.0</span>
                 </div>
                 <div class="product-image">
                     <img src="https://github.com/ambrionsaves/imageuploads/blob/main/ambrion%20loader%20lua.png?raw=true" alt="Ambrion Script Loader">
