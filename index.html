@@ -1262,8 +1262,8 @@
             }
         ];
 
-        // Reviews data - user submitted only
-        let reviewsData = JSON.parse(localStorage.getItem('ambrion_reviews') || '[]');
+        // Reviews data - load from JSONBin or localStorage
+        let reviewsData = [];
 
         let stockData = { external: 150, minecraft: 150, ambrion: 999 };
         let currentProduct = null;
@@ -1329,12 +1329,32 @@
                 const res = await fetch(STOCK_URL, { headers: { 'X-Master-Key': STOCK_KEY } });
                 const data = await res.json();
                 if (data.record) {
-                    stockData = data.record;
+                    stockData = data.record.stock || {};
+                    reviewsData = data.record.reviews || [];
                 }
             } catch (err) {
-                console.log('Using default stock');
+                console.log('Using default data');
             }
             renderProducts();
+            renderReviews();
+        }
+
+        async function saveReviews() {
+            try {
+                await fetch(STOCK_URL, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': STOCK_KEY
+                    },
+                    body: JSON.stringify({
+                        stock: stockData,
+                        reviews: reviewsData
+                    })
+                });
+            } catch (err) {
+                console.log('Failed to save reviews');
+            }
         }
 
         function renderProducts() {
@@ -1661,12 +1681,15 @@
                     return;
                 }
 
-                if (isCooldownActive()) {
-                    const remaining = getCooldownRemaining();
-                    const minutes = Math.floor(remaining / 60000);
-                    const seconds = Math.floor((remaining % 60000) / 1000);
-                    alert(`Please wait ${minutes}m ${seconds}s before submitting another review.`);
-                    return;
+                const lastReviewTime = localStorage.getItem('ambrion_last_review');
+                if (lastReviewTime) {
+                    const elapsed = Date.now() - parseInt(lastReviewTime);
+                    const cooldownMs = 10 * 60 * 1000; // 10 minutes
+                    if (elapsed < cooldownMs) {
+                        const remaining = Math.ceil((cooldownMs - elapsed) / 1000 / 60);
+                        alert(`Please wait ${remaining} minute(s) before submitting another review.`);
+                        return;
+                    }
                 }
 
                 const nameInput = document.getElementById('reviewName').value.trim();
@@ -1695,8 +1718,7 @@
                 };
                 
                 reviewsData.unshift(newReview);
-                localStorage.setItem('ambrion_reviews', JSON.stringify(reviewsData));
-                setCooldown();
+                saveReviews();
                 renderReviews();
                 renderProducts();
                 
@@ -1718,64 +1740,24 @@
             });
         }
 
-        function getCooldownHash(timestamp) {
-            return btoa(timestamp + 'ambrion_secret_2024').split('').reverse().join('');
-        }
-
-        function isCooldownActive() {
-            const stored = localStorage.getItem('ambrion_last_review_data');
-            if (!stored) return false;
-            
-            try {
-                const data = JSON.parse(stored);
-                const elapsed = Date.now() - data.timestamp;
-                const cooldownMs = 10 * 60 * 1000;
-                
-                // Verify hash hasn't been tampered
-                const expectedHash = getCooldownHash(data.timestamp);
-                if (data.hash !== expectedHash) {
-                    localStorage.removeItem('ambrion_last_review_data');
-                    return false;
-                }
-                
-                return elapsed < cooldownMs;
-            } catch {
-                return false;
-            }
-        }
-
-        function setCooldown() {
-            const timestamp = Date.now();
-            const hash = getCooldownHash(timestamp);
-            localStorage.setItem('ambrion_last_review_data', JSON.stringify({ timestamp, hash }));
-        }
-
-        function getCooldownRemaining() {
-            const stored = localStorage.getItem('ambrion_last_review_data');
-            if (!stored) return 0;
-            
-            try {
-                const data = JSON.parse(stored);
-                const expectedHash = getCooldownHash(data.timestamp);
-                if (data.hash !== expectedHash) return 0;
-                
-                const elapsed = Date.now() - data.timestamp;
-                const cooldownMs = 10 * 60 * 1000;
-                return Math.max(0, cooldownMs - elapsed);
-            } catch {
-                return 0;
-            }
-        }
-
         function updateCooldownDisplay() {
             const display = document.getElementById('cooldownDisplay');
             const submitBtn = document.getElementById('submitReviewBtn');
+            const lastReviewTime = localStorage.getItem('ambrion_last_review');
             
-            const remaining = getCooldownRemaining();
+            if (!lastReviewTime) {
+                display.textContent = '';
+                submitBtn.disabled = false;
+                return;
+            }
             
-            if (remaining > 0) {
-                const minutes = Math.floor(remaining / 60000);
-                const seconds = Math.floor((remaining % 60000) / 1000);
+            const elapsed = Date.now() - parseInt(lastReviewTime);
+            const cooldownMs = 10 * 60 * 1000;
+            
+            if (elapsed < cooldownMs) {
+                const remainingMs = cooldownMs - elapsed;
+                const minutes = Math.floor(remainingMs / 60000);
+                const seconds = Math.floor((remainingMs % 60000) / 1000);
                 display.textContent = `Next review in: ${minutes}m ${seconds}s`;
                 submitBtn.disabled = true;
             } else {
