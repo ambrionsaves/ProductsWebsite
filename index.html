@@ -1014,18 +1014,6 @@
             <textarea id="reviewText" placeholder="Your review..." required maxlength="200"></textarea>
             <div id="hcaptcha-container" class="h-captcha" data-sitekey="23d8438e-0970-45e4-ae2e-5bf2f06aa228"></div>
             <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
-    <script>
-        window.onload = function() {
-            if (typeof hcaptcha !== 'undefined') {
-                hcaptcha.render('hcaptcha-gate', {
-                    sitekey: '23d8438e-0970-45e4-ae2e-5bf2f06aa228'
-                });
-                hcaptcha.render('hcaptcha-container', {
-                    sitekey: '23d8438e-0970-45e4-ae2e-5bf2f06aa228'
-                });
-            }
-        };
-    </script>
             <button type="submit" class="btn" id="submitReviewBtn">Submit Review</button>
             <p class="form-success" id="formSuccess">Review submitted successfully!</p>
             <p class="form-error" id="formError">Failed to submit review. Please try again.</p>
@@ -1416,19 +1404,25 @@
             document.getElementById('gateOverlay').classList.add('hidden');
         }
 
-        window.onHCaptchaReady = function() {
-            hcaptcha.render('hcaptcha-gate', {
-                sitekey: '23d8438e-0970-45e4-ae2e-5bf2f06aa228',
-                callback: function(token) {
-                    hCaptchaChecked = true;
-                    localStorage.setItem('ambrion_site_verified', 'true');
-                    document.getElementById('gateOverlay').classList.add('hidden');
-                },
-                'expired-callback': function() {
-                    hCaptchaChecked = false;
-                }
-            });
-        };
+        function initHCaptcha() {
+            if (typeof hcaptcha !== 'undefined') {
+                hcaptcha.render('hcaptcha-gate', {
+                    sitekey: '23d8438e-0970-45e4-ae2e-5bf2f06aa228',
+                    callback: function(token) {
+                        hCaptchaChecked = true;
+                        localStorage.setItem('ambrion_site_verified', 'true');
+                        document.getElementById('gateOverlay').classList.add('hidden');
+                    },
+                    'expired-callback': function() {
+                        hCaptchaChecked = false;
+                    }
+                });
+            } else {
+                setTimeout(initHCaptcha, 100);
+            }
+        }
+
+        window.onload = initHCaptcha;
 
         function updateStarColors(rating) {
             document.querySelectorAll('#starRating .star, #starRating .half-star').forEach(star => {
