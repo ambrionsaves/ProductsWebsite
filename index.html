@@ -1263,7 +1263,7 @@
         ];
 
         // Reviews data - user submitted only
-        const reviewsData = [];
+        let reviewsData = JSON.parse(localStorage.getItem('ambrion_reviews') || '[]');
 
         let stockData = { external: 150, minecraft: 150, ambrion: 999 };
         let currentProduct = null;
@@ -1695,6 +1695,7 @@
                 };
                 
                 reviewsData.unshift(newReview);
+                localStorage.setItem('ambrion_reviews', JSON.stringify(reviewsData));
                 setCooldown();
                 renderReviews();
                 renderProducts();
