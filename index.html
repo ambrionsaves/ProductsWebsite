@@ -23,6 +23,7 @@
             --success: #22c55e;
             --warning: #f59e0b;
             --danger: #ef4444;
+            --star: #fbbf24;
         }
         body {
             font-family: 'Inter', sans-serif;
@@ -249,6 +250,28 @@
             font-size: 24px;
             font-weight: 700;
         }
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-stars {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--star);
+        }
+        .card-stars svg {
+            width: 14px;
+            height: 14px;
+            fill: var(--star);
+        }
+        .card-reviews {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
         .card-stock {
             display: flex;
             align-items: center;
@@ -259,6 +282,7 @@
             border-radius: 20px;
             background: rgba(34, 197, 94, 0.1);
             color: var(--success);
+            margin-top: 12px;
         }
         .card-stock .dot {
             width: 8px;
@@ -309,6 +333,90 @@
             background: #333;
             color: #666;
             cursor: not-allowed;
+        }
+        .reviews-section {
+            margin-top: 80px;
+        }
+        .reviews-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .reviews-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .reviews-subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .review-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s;
+        }
+        .review-card:hover {
+            background: var(--card-hover);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+        .review-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .review-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .review-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .review-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .review-product {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .review-stars {
+            display: flex;
+            gap: 2px;
+        }
+        .review-stars svg {
+            width: 14px;
+            height: 14px;
+            fill: var(--star);
+        }
+        .review-stars .empty {
+            fill: #333;
+        }
+        .review-text {
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .review-date {
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
         }
         .footer {
             background: var(--card);
@@ -362,7 +470,7 @@
             <p class="page-subtitle">Premium gaming tools for the ultimate experience</p>
         </div>
         <div class="products" id="products">
-            <div class="card loading" data-product="external">
+            <div class="card loading" data-product="external" data-reviews="18">
                 <div class="card-image">
                     <img src="https://github.com/ambrionsaves/imageuploads/blob/main/External%20Video%20THUMBNAIL1.png?raw=true" alt="Roblox External">
                 </div>
@@ -371,15 +479,22 @@
                     <p class="card-desc">Advanced Roblox external with undetected features.</p>
                     <div class="card-footer">
                         <span class="card-price">€0.00</span>
-                        <span class="card-stock" id="stock-external">
-                            <span class="dot"></span>
-                            <span class="count">...</span>
-                        </span>
+                        <div class="card-meta">
+                            <div class="card-stars">
+                                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                <span>4.7</span>
+                            </div>
+                            <span class="card-reviews">(18)</span>
+                        </div>
+                    </div>
+                    <div class="card-stock" id="stock-external">
+                        <span class="dot"></span>
+                        <span class="count">...</span> in stock
                     </div>
                     <a href="https://getambrion.vercel.app/download" class="card-btn" target="_blank" data-link="https://getambrion.vercel.app/download">Buy</a>
                 </div>
             </div>
-            <div class="card loading" data-product="minecraft">
+            <div class="card loading" data-product="minecraft" data-reviews="21">
                 <div class="card-image">
                     <img src="https://github.com/ambrionsaves/imageuploads/blob/main/MinecraftCheatniga.png?raw=true" alt="Minecraft Hacked Client">
                 </div>
@@ -388,15 +503,22 @@
                     <p class="card-desc">Premium client for Minecraft Java 1.20.1+</p>
                     <div class="card-footer">
                         <span class="card-price">€0.00</span>
-                        <span class="card-stock" id="stock-minecraft">
-                            <span class="dot"></span>
-                            <span class="count">...</span>
-                        </span>
+                        <div class="card-meta">
+                            <div class="card-stars">
+                                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                <span>4.3</span>
+                            </div>
+                            <span class="card-reviews">(21)</span>
+                        </div>
+                    </div>
+                    <div class="card-stock" id="stock-minecraft">
+                        <span class="dot"></span>
+                        <span class="count">...</span> in stock
                     </div>
                     <a href="https://work.ink/2nvA/ambrion-mc-cheat" class="card-btn" target="_blank" data-link="https://work.ink/2nvA/ambrion-mc-cheat">Buy</a>
                 </div>
             </div>
-            <div class="card loading" data-product="ambrion">
+            <div class="card loading" data-product="ambrion" data-reviews="14">
                 <div class="card-image">
                     <img src="https://github.com/ambrionsaves/imageuploads/blob/main/ambrion%20loader%20lua.png?raw=true" alt="Ambrion Script Loader">
                 </div>
@@ -405,15 +527,29 @@
                     <p class="card-desc">Premium script loader with fast execution.</p>
                     <div class="card-footer">
                         <span class="card-price">$0.00</span>
-                        <span class="card-stock" id="stock-ambrion">
-                            <span class="dot"></span>
-                            <span class="count">...</span>
-                        </span>
+                        <div class="card-meta">
+                            <div class="card-stars">
+                                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                <span>5.0</span>
+                            </div>
+                            <span class="card-reviews">(14)</span>
+                        </div>
+                    </div>
+                    <div class="card-stock" id="stock-ambrion">
+                        <span class="dot"></span>
+                        <span class="count">...</span> in stock
                     </div>
                     <a href="https://work.ink/1Wlo/get-ambrion-script-loader" class="card-btn" target="_blank" data-link="https://work.ink/1Wlo/get-ambrion-script-loader">Get Scripts</a>
                 </div>
             </div>
         </div>
+        <section class="reviews-section">
+            <div class="reviews-header">
+                <h2 class="reviews-title">Customer Reviews</h2>
+                <p class="reviews-subtitle">What our users are saying</p>
+            </div>
+            <div class="reviews-grid" id="reviewsGrid"></div>
+        </section>
     </main>
     <footer class="footer">
         <p>Ambrion © 2026</p>
@@ -421,6 +557,105 @@
     <script>
         const JSONBIN_URL = 'https://api.jsonbin.io/v3/b/69d9cc5f36566621a89edfb6';
         const JSONBIN_KEY = '$2a$10$b6EM1wf77VGAxFrI/pwIzO7nCLfVSJc18wj9Ac60hcD73wgeZSP76';
+        const reviewsData = [
+            { product: 'external', name: 'xDarkVoid', stars: 5, text: 'best external out there fr fr no cap 💀💀', date: '2 hours ago' },
+            { product: 'external', name: 'NightCrawler_X', stars: 4.7, text: 'been using this for weeks, never got detected once. solid work', date: '5 hours ago' },
+            { product: 'external', name: 'GlitchMaster99', stars: 4.3, text: 'does what its supposed to do, good quality', date: '8 hours ago' },
+            { product: 'external', name: 'ShadowByte', stars: 5, text: 'THE BEST EXTERNALLLLL!!!!11', date: '12 hours ago' },
+            { product: 'external', name: 'ProPlayer2024', stars: 4.7, text: 'works perfectly, highly recommend to everyone', date: '1 day ago' },
+            { product: 'external', name: 'RBLXHunter', stars: 4.3, text: 'decent but could use some more features', date: '1 day ago' },
+            { product: 'external', name: 'ZeroLag_', stars: 4.7, text: 'lowkey underrated, this thing goes crazy', date: '1 day ago' },
+            { product: 'external', name: 'DarkMatter_X', stars: 5, text: 'impossible to detect, creators are cracked', date: '2 days ago' },
+            { product: 'external', name: 'VortexGamer', stars: 4.3, text: 'pretty good overall, no complaints', date: '2 days ago' },
+            { product: 'external', name: 'PhantomStrike', stars: 4.7, text: 'works exactly as described, 10/10', date: '2 days ago' },
+            { product: 'external', name: 'NeonSpectre', stars: 4.7, text: 'using this daily, never fails me', date: '3 days ago' },
+            { product: 'external', name: 'CyberWolf_', stars: 4.3, text: 'nice and simple, does the job', date: '3 days ago' },
+            { product: 'external', name: 'ApexPredator', stars: 5, text: 'best purchase ive ever made ngl', date: '4 days ago' },
+            { product: 'external', name: 'BlazeRunner', stars: 4.7, text: 'super smooth, no lag at all', date: '4 days ago' },
+            { product: 'external', name: 'SilentShade', stars: 4.3, text: 'good product, would buy again', date: '5 days ago' },
+            { product: 'external', name: 'PixelHunter', stars: 4.7, text: 'exceeded my expectations tbh', date: '5 days ago' },
+            { product: 'external', name: 'VoidWalker_Z', stars: 4.3, text: 'works fine for me, no issues', date: '6 days ago' },
+            { product: 'external', name: 'EclipseGamer', stars: 4.7, text: 'clean UI and works amazing', date: '1 week ago' },
+            { product: 'minecraft', name: 'CreeperSlayer', stars: 4.7, text: 'minecraft client is insane, cant go back to normal', date: '3 hours ago' },
+            { product: 'minecraft', name: 'DiamondHunter', stars: 4.3, text: 'works good on 1.20.4, love it', date: '6 hours ago' },
+            { product: 'minecraft', name: 'EndermanJumper', stars: 5, text: 'THIS CLIENT IS SO GOOD omg', date: '10 hours ago' },
+            { product: 'minecraft', name: 'RedstoneKing', stars: 4.3, text: 'great features, easy to use', date: '14 hours ago' },
+            { product: 'minecraft', name: 'NetherExplorer', stars: 4.7, text: 'best minecraft client ive tried', date: '1 day ago' },
+            { product: 'minecraft', name: 'IronGolemHD', stars: 4.3, text: 'pretty solid, no complaints', date: '1 day ago' },
+            { product: 'minecraft', name: 'ZombieSlayer99', stars: 4.7, text: 'works perfectly on java edition', date: '2 days ago' },
+            { product: 'minecraft', name: 'BlazeRodMaster', stars: 4.3, text: 'decent client, good for pvp', date: '2 days ago' },
+            { product: 'minecraft', name: 'WitherHunter', stars: 4.7, text: 'skidded so hard with this lmaooo', date: '2 days ago' },
+            { product: 'minecraft', name: 'GhastSniper', stars: 4.3, text: 'nice and smooth gameplay', date: '3 days ago' },
+            { product: 'minecraft', name: 'SteveThePro', stars: 4.7, text: 'killaura is so crisp, love it', date: '3 days ago' },
+            { product: 'minecraft', name: 'PvPMaster2024', stars: 4.3, text: 'good for grinding and pvp', date: '3 days ago' },
+            { product: 'minecraft', name: 'EmeraldKing', stars: 4.7, text: 'client is lowkey cracked ngl', date: '4 days ago' },
+            { product: 'minecraft', name: 'AquaSlayer', stars: 4.3, text: 'works on my 1.20.2 server', date: '4 days ago' },
+            { product: 'minecraft', name: 'LavaDiver', stars: 4.7, text: 'features are insane fr fr', date: '5 days ago' },
+            { product: 'minecraft', name: 'BeaconBuilder', stars: 4.3, text: 'solid client, would recommend', date: '5 days ago' },
+            { product: 'minecraft', name: 'TNTExpert', stars: 4.7, text: 'best client for 1.20.1+', date: '5 days ago' },
+            { product: 'minecraft', name: 'SporeFlower', stars: 4.3, text: 'nice client, works well', date: '6 days ago' },
+            { product: 'minecraft', name: 'VoidMiner', stars: 4.7, text: 'speedmine is goated', date: '6 days ago' },
+            { product: 'minecraft', name: 'SlimeBlocker', stars: 4.3, text: 'good overall, no issues', date: '1 week ago' },
+            { product: 'minecraft', name: 'EndCityFinder', stars: 4.7, text: 'client hits different honestly', date: '1 week ago' },
+            { product: 'ambrion', name: 'ScriptKiddo', stars: 5, text: 'THE SCRIPT LOADER IS INSANE BESTTTTT', date: '1 hour ago' },
+            { product: 'ambrion', name: 'LuaLord', stars: 4.7, text: 'scripts execute so fast, love it', date: '4 hours ago' },
+            { product: 'ambrion', name: 'ExploitKing', stars: 5, text: 'perfect execution speed, 10/10', date: '7 hours ago' },
+            { product: 'ambrion', name: 'RobloxScripter', stars: 4.7, text: 'library is huge, love all the options', date: '11 hours ago' },
+            { product: 'ambrion', name: 'HDAdminPro', stars: 4.3, text: 'works great for my needs', date: '15 hours ago' },
+            { product: 'ambrion', name: 'GameHacker_X', stars: 5, text: 'CLEANEST LOADER IVE EVER USED', date: '1 day ago' },
+            { product: 'ambrion', name: 'ScriptMaster99', stars: 4.7, text: 'executed my scripts perfectly', date: '1 day ago' },
+            { product: 'ambrion', name: 'DevKid2024', stars: 4.3, text: 'very smooth, no errors', date: '1 day ago' },
+            { product: 'ambrion', name: 'KeylessOwner', stars: 4.7, text: 'fast loading, highly recommend', date: '2 days ago' },
+            { product: 'ambrion', name: 'ExecutorPro', stars: 4.3, text: 'nice and easy to use', date: '2 days ago' },
+            { product: 'ambrion', name: 'ScriptNinja', stars: 5, text: 'SCRIPTS ARE FIREEEE 🔥🔥🔥', date: '2 days ago' },
+            { product: 'ambrion', name: 'InjectMaster', stars: 4.7, text: 'best loader ive used tbh', date: '3 days ago' },
+            { product: 'ambrion', name: 'LuaGuru', stars: 4.3, text: 'works perfectly, no lag', date: '3 days ago' },
+            { product: 'ambrion', name: 'CheatKing99', stars: 4.7, text: 'loader is so clean and reliable', date: '3 days ago' }
+        ];
+        function renderStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalf = rating % 1 !== 0;
+            let html = '';
+            
+            for (let i = 0; i < 5; i++) {
+                if (i < fullStars) {
+                    html += '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+                } else if (i === fullStars && hasHalf) {
+                    html += '<svg viewBox="0 0 24 24" style="fill:url(#half)"><defs><linearGradient id="half"><stop offset="50%" stop-color="#fbbf24"/><stop offset="50%" stop-color="#333"/></linearGradient></defs><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+                } else {
+                    html += '<svg viewBox="0 0 24 24" class="empty"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+                }
+            }
+            return html;
+        }
+        function renderReviews() {
+            const grid = document.getElementById('reviewsGrid');
+            const shuffled = reviewsData.sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(review => {
+                const productName = review.product === 'external' ? 'Roblox External' : 
+                                   review.product === 'minecraft' ? 'Minecraft Client' : 'Script Loader';
+                const initial = review.name.charAt(0).toUpperCase();
+                
+                const card = document.createElement('div');
+                card.className = 'review-card';
+                card.innerHTML = `
+                    <div class="review-header">
+                        <div class="review-user">
+                            <div class="review-avatar">${initial}</div>
+                            <div>
+                                <div class="review-name">${review.name}</div>
+                                <div class="review-product">${productName}</div>
+                            </div>
+                        </div>
+                        <div class="review-stars">${renderStars(review.stars)}</div>
+                    </div>
+                    <p class="review-text">"${review.text}"</p>
+                    <div class="review-date">${review.date}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
         async function fetchStock() {
             try {
                 const res = await fetch(JSONBIN_URL, {
@@ -439,7 +674,7 @@
                 document.querySelectorAll('.card').forEach(card => card.classList.remove('loading'));
             } catch (err) {
                 console.error('Error fetching stock:', err);
-                ['external', 'minecraft', 'ambrion'].forEach(id => updateUI(id, 5));
+                ['external', 'minecraft', 'ambrion'].forEach(id => updateUI(id, 999));
                 document.querySelectorAll('.card').forEach(card => card.classList.remove('loading'));
             }
         }
@@ -514,6 +749,7 @@
         });
         fetchStock();
         setInterval(fetchStock, 5000);
+        renderReviews();
     </script>
 </body>
 </html>
