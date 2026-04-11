@@ -347,6 +347,12 @@
             z-index: 1;
         }
 
+        .product-badge.popular {
+            background: rgba(249, 115, 22, 0.15);
+            border-color: rgba(249, 115, 22, 0.3);
+            color: #f97316;
+        }
+
         .product-image {
             position: relative;
             width: 100%;
@@ -1093,6 +1099,7 @@
                 </div>
 
                 <div class="product-detail-info">
+                    <span id="detailBadge" class="product-badge" style="margin-bottom: 8px; display: inline-block;"></span>
                     <h1 id="detailTitle">Product Name</h1>
                     <p class="product-desc" id="detailDesc"></p>
                     
@@ -1233,8 +1240,9 @@
                 title: 'Roblox External',
                 desc: 'Advanced Roblox external with undetected features.',
                 price: 0,
-                image: 'https://github.com/ambrionsaves/imageuploads/blob/main/External%20Video%20THUMBNAIL1.png?raw=true',
+                image: 'https://github.com/ambalionsaves/imageuploads/blob/main/External%20Video%20THUMBNAIL1.png?raw=true',
                 badge: 'External',
+                popular: true,
                 type: 'externals',
                 description: 'Advanced Roblox external with undetected features. Includes Aimbot, ESP, Fly, Walkspeed and much more. Regularly updated to stay undetected.',
                 link: 'https://getambrion.vercel.app/download'
@@ -1365,11 +1373,15 @@
                 const reviews = reviewsData.filter(r => r.product === p.id).length;
                 const avgRating = getAvgRating(p.id);
                 
+                let stockLabel = 'High stock!';
+                if (stock <= 20) stockLabel = 'Nearly out of stock!';
+                else if (stock <= 50) stockLabel = 'Low Stock!';
+                
                 return `
                     <div class="product-card" onclick="showProductDetail('${p.id}')">
                         <div class="product-image">
                             <img src="${p.image}" alt="${p.title}">
-                            <span class="product-badge">${p.badge}</span>
+                            <span class="product-badge ${p.popular ? 'popular' : ''}">${p.popular ? 'Popular' : p.badge}</span>
                         </div>
                         <div class="product-body">
                             <h3 class="product-title">${p.title}</h3>
@@ -1382,7 +1394,7 @@
                                 <span>(${reviews})</span>
                                 <div class="product-stock ${stock <= 20 ? 'out' : ''} ${stock > 20 && stock <= 50 ? 'low' : ''}">
                                     <span class="dot"></span>
-                                    <span>${stock}/${MAX_STOCK}</span>
+                                    <span>${stock}/${MAX_STOCK} ${stockLabel}</span>
                                 </div>
                             </div>
                         </div>
@@ -1418,11 +1430,15 @@
                 const reviews = reviewsData.filter(r => r.product === p.id).length;
                 const avgRating = getAvgRating(p.id);
                 
+                let stockLabel = 'High stock!';
+                if (stock <= 20) stockLabel = 'Nearly out of stock!';
+                else if (stock <= 50) stockLabel = 'Low Stock!';
+                
                 return `
                     <div class="product-card" onclick="showProductDetail('${p.id}')">
                         <div class="product-image">
                             <img src="${p.image}" alt="${p.title}">
-                            <span class="product-badge">${p.badge}</span>
+                            <span class="product-badge ${p.popular ? 'popular' : ''}">${p.popular ? 'Popular' : p.badge}</span>
                         </div>
                         <div class="product-body">
                             <h3 class="product-title">${p.title}</h3>
@@ -1435,7 +1451,7 @@
                                 <span>(${reviews})</span>
                                 <div class="product-stock ${stock <= 20 ? 'out' : ''} ${stock > 20 && stock <= 50 ? 'low' : ''}">
                                     <span class="dot"></span>
-                                    <span>${stock}</span>
+                                    <span>${stock} ${stockLabel}</span>
                                 </div>
                             </div>
                         </div>
@@ -1454,6 +1470,8 @@
             const avgRating = getAvgRating(productId);
             
             document.getElementById('detailBreadcrumb').textContent = currentProduct.title;
+            document.getElementById('detailBadge').textContent = currentProduct.popular ? 'Popular' : currentProduct.badge;
+            document.getElementById('detailBadge').className = 'product-badge' + (currentProduct.popular ? ' popular' : '');
             document.getElementById('detailTitle').textContent = currentProduct.title;
             document.getElementById('detailDesc').textContent = currentProduct.desc;
             document.getElementById('detailImage').src = currentProduct.image;
@@ -1464,9 +1482,13 @@
             document.getElementById('detailStars').innerHTML = renderStars(parseFloat(avgRating));
             
             // Stock
+            let stockLabel = 'High stock!';
+            if (stock <= 20) stockLabel = 'Nearly out of stock!';
+            else if (stock <= 50) stockLabel = 'Low Stock!';
+            
             const stockEl = document.getElementById('detailStock');
             stockEl.classList.remove('low', 'out');
-            stockEl.querySelector('.count').textContent = `${stock}/${MAX_STOCK} in stock`;
+            stockEl.querySelector('.count').textContent = `${stock}/${MAX_STOCK} ${stockLabel}`;
             if (stock <= 20) stockEl.classList.add('out');
             else if (stock <= 50) stockEl.classList.add('low');
             
