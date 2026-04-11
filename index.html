@@ -913,57 +913,7 @@
             min-height: 20px;
         }
 
-        /* Gate */
-        .gate-overlay {
-            position: fixed;
-            inset: 0;
-            background: var(--bg);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-        }
 
-        .gate-overlay.hidden { display: none; }
-
-        .gate-container {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 48px;
-            text-align: center;
-            max-width: 400px;
-        }
-
-        .gate-title {
-            font-size: 28px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            background: linear-gradient(135deg, #fff, var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .gate-subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
-
-        .luarmor-gate { padding: 20px 0; }
-
-        .luarmor-spinner {
-            width: 50px;
-            height: 50px;
-            border: 3px solid var(--border);
-            border-top-color: var(--accent);
-            border-radius: 50%;
-            margin: 0 auto 16px;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .luarmor-status { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
-        .luarmor-substatus { font-size: 13px; color: var(--text-muted); }
-
-        /* Footer */
         .footer {
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             background: #050505;
@@ -1017,23 +967,6 @@
     </style>
 </head>
 <body>
-    <!-- Gate -->
-    <div class="gate-overlay" id="gateOverlay">
-        <div class="gate-container">
-            <h1 class="gate-title">Welcome to Ambrion</h1>
-            <p class="gate-subtitle">Verify you are human to continue</p>
-            <div class="luarmor-gate" id="gateCaptcha">
-                <div id="hcaptcha-gate" class="h-captcha" data-sitekey="23d8438e-0970-45e4-ae2e-5bf2f06aa228"></div>
-            </div>
-            <div class="luarmor-gate hidden" id="gateLoading">
-                <div class="luarmor-spinner"></div>
-                <p class="luarmor-status" id="gateStatus">Verifying...</p>
-                <p class="luarmor-substatus">This may take a few seconds</p>
-            </div>
-        </div>
-    </div>
-    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
-
     <div class="bg">
         <div class="bg-gradient"></div>
         <div class="bg-grid"></div>
@@ -1279,53 +1212,7 @@
         let selectedOption = 'free';
         let selectedRating = 0;
 
-        // Gate verification
-        let siteVerified = localStorage.getItem('ambrion_site_verified') === 'true';
-
-        if (siteVerified) {
-            document.getElementById('gateOverlay').classList.add('hidden');
-        }
-
-        let gateCaptchaToken = null;
-
-        function initGateCaptcha() {
-            const checkHCaptcha = setInterval(() => {
-                if (typeof hcaptcha !== 'undefined') {
-                    clearInterval(checkHCaptcha);
-                    hcaptcha.render('hcaptcha-gate', {
-                        sitekey: '23d8438e-0970-45e4-ae2e-5bf2f06aa228',
-                        callback: function(token) {
-                            gateCaptchaToken = token;
-                            startLuarmorLoading();
-                        }
-                    });
-                }
-            }, 100);
-        }
-
-        async function startLuarmorLoading() {
-            if (!gateCaptchaToken) return;
-            
-            document.getElementById('gateCaptcha').classList.add('hidden');
-            document.getElementById('gateLoading').classList.remove('hidden');
-            
-            const statusEl = document.getElementById('gateStatus');
-            const challenges = ['Verifying...', 'Checking browser fingerprint', 'Analyzing network patterns', 'Validating session', 'Computing proof-of-work', 'Verified!'];
-            
-            for (const challenge of challenges) {
-                statusEl.textContent = challenge;
-                await new Promise(r => setTimeout(r, 600 + Math.random() * 600));
-            }
-            
-            localStorage.setItem('ambrion_site_verified', 'true');
-            siteVerified = true;
-            document.getElementById('gateOverlay').classList.add('hidden');
-        }
-
         window.onload = function() {
-            if (!siteVerified) {
-                initGateCaptcha();
-            }
             fetchStock();
             renderProducts();
             renderReviews();
