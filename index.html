@@ -1742,6 +1742,7 @@
                 
                 reviewsData.unshift(newReview);
                 saveReviews();
+                localStorage.setItem('ambrion_last_review', Date.now().toString());
                 renderReviews();
                 renderProducts();
                 
