@@ -5,391 +5,946 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ambrion</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
+
         :root {
-            --bg: #0a0a0a;
-            --card: #141414;
-            --card-hover: #1a1a1a;
-            --text: #ffffff;
-            --text-muted: #666;
-            --accent: #6366f1;
-            --accent-hover: #818cf8;
-            --border: #222;
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-card: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --text-muted: #555555;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.4);
+            --border: #2a2a2a;
             --success: #22c55e;
-            --warning: #f59e0b;
-            --danger: #ef4444;
         }
+
         body {
-            font-family: 'Inter', sans-serif;
-            background: var(--bg);
-            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
             min-height: 100vh;
-            line-height: 1.5;
+            line-height: 1.6;
+            overflow-x: hidden;
         }
-        .bg {
+
+        .animated-bg {
             position: fixed;
-            inset: 0;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             z-index: -1;
-            background: 
-                radial-gradient(ellipse at 20% 30%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 70%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+            overflow: hidden;
         }
-        .announcement {
+
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(59, 130, 246, 0.08) 0%, transparent 40%);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 30s linear infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(2%, 2%) rotate(1deg); }
+            50% { transform: translate(0, 4%) rotate(0deg); }
+            75% { transform: translate(-2%, 2%) rotate(-1deg); }
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(60px); }
+        }
+
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
             background: var(--accent);
-            padding: 10px;
-            text-align: center;
-            font-size: 13px;
-            font-weight: 500;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: particleFloat 15s infinite ease-in-out;
         }
+
+        .particle:nth-child(1) { left: 10%; top: 20%; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 20%; top: 60%; animation-delay: 2s; }
+        .particle:nth-child(3) { left: 30%; top: 30%; animation-delay: 4s; }
+        .particle:nth-child(4) { left: 50%; top: 70%; animation-delay: 1s; }
+        .particle:nth-child(5) { left: 70%; top: 40%; animation-delay: 3s; }
+        .particle:nth-child(6) { left: 80%; top: 80%; animation-delay: 5s; }
+        .particle:nth-child(7) { left: 90%; top: 20%; animation-delay: 2.5s; }
+        .particle:nth-child(8) { left: 40%; top: 50%; animation-delay: 1.5s; }
+
+        @keyframes particleFloat {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.6; }
+            50% { transform: translateY(-100px) scale(1.5); opacity: 0.2; }
+        }
+
+        .announcement {
+            background: linear-gradient(90deg, var(--accent), #8b5cf6, var(--accent));
+            background-size: 200% 100%;
+            animation: gradientShift 3s ease infinite;
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
         .header {
-            background: rgba(10, 10, 10, 0.9);
+            background: rgba(17, 17, 17, 0.8);
             backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
             z-index: 100;
         }
+
         .header-inner {
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
             padding: 16px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
-        .logo {
+
+        .logo-section {
             display: flex;
             align-items: center;
             gap: 12px;
-            font-size: 20px;
-            font-weight: 700;
         }
+
         .logo-icon {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, var(--accent), #8b5cf6);
-            border-radius: 10px;
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 800;
+            font-weight: 900;
+            font-size: 20px;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+            position: relative;
+            overflow: hidden;
         }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.2) 50%, transparent 60%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
         .nav {
             display: flex;
-            gap: 8px;
+            gap: 4px;
         }
+
         .nav a {
-            color: var(--text-muted);
+            color: var(--text-secondary);
             text-decoration: none;
-            padding: 8px 16px;
-            border-radius: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
             font-size: 14px;
             font-weight: 500;
-            transition: all 0.2s;
+            transition: all 0.3s ease;
+            position: relative;
         }
-        .nav a:hover, .nav a.active {
-            color: var(--text);
-            background: rgba(255,255,255,0.05);
+
+        .nav a:hover,
+        .nav a.active {
+            color: var(--text-primary);
+            background: rgba(59, 130, 246, 0.1);
         }
-        .btn {
+
+        .nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
             background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
             border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
+            padding: 12px 24px;
+            border-radius: 12px;
             color: white;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
         }
-        .btn:hover {
-            background: var(--accent-hover);
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
         }
+
         .main {
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
             padding: 60px 24px;
+            position: relative;
+            z-index: 1;
         }
+
         .page-header {
             text-align: center;
-            margin-bottom: 48px;
+            margin-bottom: 60px;
         }
+
         .page-title {
-            font-size: 48px;
-            font-weight: 700;
-            letter-spacing: -1px;
-            margin-bottom: 12px;
-            background: linear-gradient(135deg, #fff, var(--accent));
+            font-size: 56px;
+            font-weight: 900;
+            letter-spacing: -2px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, #8b5cf6 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            animation: titleGlow 3s ease-in-out infinite;
         }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.3)); }
+            50% { filter: drop-shadow(0 0 40px rgba(59, 130, 246, 0.5)); }
+        }
+
         .page-subtitle {
-            color: var(--text-muted);
-            font-size: 16px;
+            color: var(--text-secondary);
+            font-size: 18px;
+            max-width: 500px;
+            margin: 0 auto;
+            font-weight: 400;
         }
-        .products {
+
+        .products-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+            max-width: 900px;
+            margin: 0 auto;
         }
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
+
+        .products-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+            max-width: 900px;
+            margin: 0 auto 40px;
+        }
+
+        .products-row.centered {
+            display: flex;
+            justify-content: center;
+        }
+
+        .products-row.centered .product-card {
+            max-width: 450px;
+        }
+
+        .product-card {
+            background: linear-gradient(145deg, rgba(26, 26, 26, 0.9), rgba(17, 17, 17, 0.9));
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 24px;
             overflow: hidden;
-            transition: all 0.3s;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            backdrop-filter: blur(10px);
         }
-        .card:hover {
-            background: var(--card-hover);
-            border-color: rgba(99, 102, 241, 0.3);
-            transform: translateY(-4px);
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), #8b5cf6, var(--accent));
+            background-size: 200% 100%;
+            animation: borderGlow 3s ease infinite;
+            opacity: 0;
+            transition: opacity 0.3s ease;
         }
-        .card-image {
+
+        .product-card:hover::before {
+            opacity: 1;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .product-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 25px 60px rgba(59, 130, 246, 0.2),
+                        0 0 100px rgba(59, 130, 246, 0.1);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .star-icon {
+            color: #fbbf24;
+        }
+
+        .product-image {
             width: 100%;
-            height: 180px;
+            height: 220px;
             overflow: hidden;
+            position: relative;
         }
-        .card-image img {
+
+        .product-image img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.3s;
+            transition: transform 0.5s ease;
         }
-        .card:hover .card-image img {
-            transform: scale(1.05);
+
+        .product-card:hover .product-image img {
+            transform: scale(1.1);
         }
-        .card-body {
-            padding: 20px;
+
+        .product-image::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(to top, rgba(26, 26, 26, 1), transparent);
         }
-        .card-title {
-            font-size: 18px;
-            font-weight: 600;
+
+        .product-info {
+            padding: 24px;
+        }
+
+        .product-title {
+            font-size: 22px;
+            font-weight: 800;
             margin-bottom: 8px;
+            letter-spacing: -0.5px;
         }
-        .card-desc {
-            color: var(--text-muted);
+
+        .product-description {
+            color: var(--text-secondary);
             font-size: 14px;
-            margin-bottom: 16px;
+            line-height: 1.6;
+            margin-bottom: 20px;
         }
-        .card-footer {
+
+        .product-footer {
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding-top: 16px;
-            border-top: 1px solid var(--border);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
-        .card-price {
-            font-size: 24px;
-            font-weight: 700;
+
+        .product-price {
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
-        .card-stock {
+
+        .product-stock {
             display: flex;
             align-items: center;
             gap: 6px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
             padding: 6px 12px;
             border-radius: 20px;
             background: rgba(34, 197, 94, 0.1);
             color: var(--success);
         }
-        .card-stock .dot {
+
+        .product-stock::before {
+            content: '';
             width: 8px;
             height: 8px;
             background: var(--success);
             border-radius: 50%;
-            animation: pulse 2s infinite;
+            animation: pulse 2s ease infinite;
         }
-        .card-stock.low {
-            background: rgba(245, 158, 11, 0.1);
-            color: var(--warning);
-        }
-        .card-stock.low .dot {
-            background: var(--warning);
-        }
-        .card-stock.out {
-            background: rgba(239, 68, 68, 0.1);
-            color: var(--danger);
-        }
-        .card-stock.out .dot {
-            background: var(--danger);
-            animation: none;
-        }
+
         @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
         }
-        .card-btn {
+
+        .product-btn {
             width: 100%;
-            margin-top: 16px;
-            padding: 14px;
-            background: var(--accent);
+            margin-top: 20px;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
             border: none;
-            border-radius: 10px;
+            border-radius: 14px;
             color: white;
-            font-size: 14px;
-            font-weight: 600;
+            font-size: 15px;
+            font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.3s ease;
             text-decoration: none;
             display: block;
             text-align: center;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
         }
-        .card-btn:hover {
-            background: var(--accent-hover);
+
+        .product-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
         }
-        .card-btn.disabled {
-            background: #333;
-            color: #666;
-            cursor: not-allowed;
+
+        .product-btn:hover::before {
+            left: 100%;
         }
+
+        .product-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(59, 130, 246, 0.4);
+        }
+
         .footer {
-            background: var(--card);
+            background: rgba(17, 17, 17, 0.9);
+            backdrop-filter: blur(20px);
             border-top: 1px solid var(--border);
             margin-top: 80px;
-            padding: 40px 24px;
-            text-align: center;
+            padding: 60px 24px 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 48px;
+            margin-bottom: 48px;
+        }
+
+        .footer-brand {
+            max-width: 300px;
+        }
+
+        .footer-brand .logo-section {
+            margin-bottom: 16px;
+        }
+
+        .footer-brand p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .footer-column h4 {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-primary);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column li {
+            margin-bottom: 12px;
+        }
+
+        .footer-column a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .footer-column a:hover {
+            color: var(--accent);
+            padding-left: 5px;
+        }
+
+        .footer-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-bottom p {
             color: var(--text-muted);
             font-size: 14px;
         }
-        @media (max-width: 768px) {
-            .products {
-                grid-template-columns: 1fr;
+
+        .footer-credits {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .footer-credits svg {
+            width: 80px;
+            height: auto;
+            opacity: 0.5;
+        }
+
+        .burger-menu {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .burger-menu span {
+            width: 24px;
+            height: 2px;
+            background: var(--text-primary);
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        @media (max-width: 1024px) {
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
             }
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                display: none;
+            }
+
+            .burger-menu {
+                display: flex;
+            }
+
             .page-title {
                 font-size: 36px;
             }
+
+            .products-row {
+                grid-template-columns: 1fr;
+                max-width: 450px;
+            }
+
+            .products-row.centered {
+                display: flex;
+                justify-content: center;
+            }
+
+            .products-row.centered .product-card {
+                max-width: 100%;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+        }
+
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.98);
+            z-index: 200;
+            padding: 24px;
+            backdrop-filter: blur(20px);
+        }
+
+        .mobile-nav.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mobile-nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .mobile-nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mobile-nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 500;
+            border-radius: 12px;
+            transition: background 0.2s ease;
+        }
+
+        .mobile-nav-links a:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .close-menu {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .float-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+            animation: floatShape 20s ease-in-out infinite;
+        }
+
+        .float-shape:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .float-shape:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            top: 60%;
+            right: 10%;
+            animation-delay: -5s;
+        }
+
+        .float-shape:nth-child(3) {
+            width: 150px;
+            height: 150px;
+            bottom: 20%;
+            left: 30%;
+            animation-delay: -10s;
+        }
+
+        @keyframes floatShape {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
         }
     </style>
 </head>
 <body>
-    <div class="bg"></div>
-    <div class="announcement">Join our Discord for exclusive deals and updates</div>
+    <div class="animated-bg">
+        <div class="grid-overlay"></div>
+        <div class="particles">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+        </div>
+    </div>
+
+    <div class="floating-elements">
+        <div class="float-shape"></div>
+        <div class="float-shape"></div>
+        <div class="float-shape"></div>
+    </div>
+
+    <div class="announcement">
+        Join our Discord for exclusive deals and updates
+    </div>
+
     <header class="header">
         <div class="header-inner">
-            <div class="logo">
+            <div class="logo-section">
                 <div class="logo-icon">A</div>
-                <span>Ambrion</span>
+                <span class="logo-text">Ambrion</span>
             </div>
             <nav class="nav">
                 <a href="#" class="active">Home</a>
                 <a href="#">Products</a>
                 <a href="#">About</a>
+                <a href="#">Contact</a>
             </nav>
-            <button class="btn">Sign In</button>
+            <div class="header-actions">
+                <button class="login-btn">Sign In</button>
+                <div class="burger-menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
         </div>
     </header>
+
+    <div class="mobile-nav">
+        <div class="mobile-nav-header">
+            <div class="logo-section">
+                <div class="logo-icon">A</div>
+                <span class="logo-text">Ambrion</span>
+            </div>
+            <button class="close-menu">&times;</button>
+        </div>
+        <div class="mobile-nav-links">
+            <a href="#">Home</a>
+            <a href="#">Products</a>
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+        </div>
+    </div>
+
     <main class="main">
         <div class="page-header">
             <h1 class="page-title">Our Products</h1>
             <p class="page-subtitle">Premium gaming tools for the ultimate experience</p>
         </div>
-        <div class="products">
-            <div class="card" data-product="external">
-                <div class="card-image">
+
+        <div class="products-row">
+            <div class="product-card">
+                <div class="product-badge">
+                    <svg class="star-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    <span>3.00</span>
+                </div>
+                <div class="product-image">
                     <img src="https://github.com/ambrionsaves/imageuploads/blob/main/External%20Video%20THUMBNAIL1.png?raw=true" alt="Roblox External">
                 </div>
-                <div class="card-body">
-                    <h3 class="card-title">Roblox External</h3>
-                    <p class="card-desc">Advanced Roblox external with undetected features.</p>
-                    <div class="card-footer">
-                        <span class="card-price">€0.00</span>
-                        <span class="card-stock" id="stock-external">
-                            <span class="dot"></span>
-                            <span class="count">5</span> in stock
-                        </span>
+                <div class="product-info">
+                    <h3 class="product-title">Roblox External</h3>
+                    <p class="product-description">The most advanced Roblox external with undetected features and premium performance.</p>
+                    <div class="product-footer">
+                        <span class="product-price">€0.00 EUR</span>
+                        <span class="product-stock">In Stock</span>
                     </div>
-                    <a href="https://getambrion.vercel.app/download" class="card-btn" target="_blank" onclick="handleBuy(this, 'external')">Buy</a>
+                    <a href="https://getambrion.vercel.app/download" class="product-btn" target="_blank">Buy</a>
                 </div>
             </div>
-            <div class="card" data-product="minecraft">
-                <div class="card-image">
+
+            <div class="product-card">
+                <div class="product-badge">
+                    <svg class="star-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    <span>4.00</span>
+                </div>
+                <div class="product-image">
                     <img src="https://github.com/ambrionsaves/imageuploads/blob/main/MinecraftCheatniga.png?raw=true" alt="Minecraft Hacked Client">
                 </div>
-                <div class="card-body">
-                    <h3 class="card-title">Minecraft Hacked Client</h3>
-                    <p class="card-desc">Premium client for Minecraft Java 1.20.1+</p>
-                    <div class="card-footer">
-                        <span class="card-price">€0.00</span>
-                        <span class="card-stock" id="stock-minecraft">
-                            <span class="dot"></span>
-                            <span class="count">5</span> in stock
-                        </span>
+                <div class="product-info">
+                    <h3 class="product-title">Minecraft Hacked Client 1.20.1+ (JAVA)</h3>
+                    <p class="product-description">Premium Minecraft hacked client with extensive features for Java edition 1.20.1 and above.</p>
+                    <div class="product-footer">
+                        <span class="product-price">€0.00 EUR</span>
+                        <span class="product-stock">In Stock</span>
                     </div>
-                    <a href="https://work.ink/2nvA/ambrion-mc-cheat" class="card-btn" target="_blank" onclick="handleBuy(this, 'minecraft')">Buy</a>
+                    <a href="https://work.ink/2nvA/ambrion-mc-cheat" class="product-btn" target="_blank">Buy</a>
                 </div>
             </div>
-            <div class="card" data-product="ambrion">
-                <div class="card-image">
+        </div>
+
+        <div class="products-row centered">
+            <div class="product-card">
+                <div class="product-badge">
+                    <svg class="star-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    <span>4.90</span>
+                </div>
+                <div class="product-image">
                     <img src="https://github.com/ambrionsaves/imageuploads/blob/main/ambrion%20loader%20lua.png?raw=true" alt="Ambrion Script Loader">
                 </div>
-                <div class="card-body">
-                    <h3 class="card-title">Ambrion Script Loader</h3>
-                    <p class="card-desc">Premium script loader with fast execution.</p>
-                    <div class="card-footer">
-                        <span class="card-price">$0.00</span>
-                        <span class="card-stock" id="stock-ambrion">
-                            <span class="dot"></span>
-                            <span class="count">5</span> in stock
-                        </span>
+                <div class="product-info">
+                    <h3 class="product-title">Ambrion Script Loader</h3>
+                    <p class="product-description">Premium script loader with extensive library and lightning-fast execution.</p>
+                    <div class="product-footer">
+                        <span class="product-price">$0.00 AUD</span>
+                        <span class="product-stock">In Stock</span>
                     </div>
-                    <a href="https://work.ink/1Wlo/get-ambrion-script-loader" class="card-btn" target="_blank" onclick="handleBuy(this, 'ambrion')">Get Scripts</a>
+                    <a href="https://work.ink/1Wlo/get-ambrion-script-loader" class="product-btn" target="_blank">Get Scripts</a>
                 </div>
             </div>
         </div>
     </main>
+
     <footer class="footer">
-        <p>Ambrion © 2026</p>
+        <div class="footer-inner">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo-section">
+                        <div class="logo-icon">A</div>
+                        <span class="logo-text">Ambrion</span>
+                    </div>
+                    <p>Your trusted source for premium Roblox tools and scripts. Quality assured and undetected.</p>
+                </div>
+                <div class="footer-column">
+                    <h4>Navigation</h4>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Products</a></li>
+                        <li><a href="#">About</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Refund Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Connect</h4>
+                    <ul>
+                        <li><a href="#">Discord</a></li>
+                        <li><a href="#">Twitter</a></li>
+                        <li><a href="#">GitHub</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>Ambrion © 2026</p>
+                <div class="footer-credits">
+                    <span>Powered by</span>
+                    <svg width="80" height="16" viewBox="0 0 107 22" fill="white">
+                        <path d="M19.0888 6.40742V14.5552C19.0888 18.1983 15.331 20.3708 12.5253 18.3503L15.6367 16.1083V6.58952C15.6367 5.13877 14.1405 4.27368 13.0234 5.07807L9.78389 7.41195C8.86242 8.07567 7.77971 8.42985 6.67221 8.42985C5.56472 8.42985 4.482 8.07567 3.56053 7.41195L11.2482 1.87417C14.5996 -0.540651 19.0888 2.05626 19.0888 6.40742Z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
     </footer>
+
     <script>
-        const STORAGE_KEY = 'ambrion_stock';
-        function getStock() {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            return saved ? JSON.parse(saved) : { external: 5, minecraft: 5, ambrion: 5 };
-        }
-        function saveStock(stock) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(stock));
-        }
-        function updateUI(productId) {
-            const stock = getStock();
-            const stockEl = document.getElementById(`stock-${productId}`);
-            const card = document.querySelector(`[data-product="${productId}"]`);
-            const btn = card.querySelector('.card-btn');
-            const count = stock[productId];
-            stockEl.querySelector('.count').textContent = count;
-            stockEl.classList.remove('low', 'out');
-            btn.classList.remove('disabled');
-            if (count === 0) {
-                stockEl.classList.add('out');
-                stockEl.innerHTML = '<span class="dot"></span>Out of Stock!';
-                btn.textContent = 'Unavailable';
-                btn.classList.add('disabled');
-                btn.href = '#';
-            } else if (count <= 2) {
-                stockEl.classList.add('low');
-            }
-        }
-        function handleBuy(btn, productId) {
-            const stock = getStock();
-            
-            if (stock[productId] <= 0) {
-                btn.preventDefault();
-                console.log('Out of Stock!');
-                alert('Out of Stock!');
-                return;
-            }
-            stock[productId]--;
-            saveStock(stock);
-            updateUI(productId);
-        }
-        document.querySelectorAll('.card').forEach(card => {
-            const productId = card.dataset.product;
-            updateUI(productId);
+        document.querySelector('.burger-menu').addEventListener('click', () => {
+            document.querySelector('.mobile-nav').classList.add('active');
+        });
+
+        document.querySelector('.close-menu').addEventListener('click', () => {
+            document.querySelector('.mobile-nav').classList.remove('active');
         });
     </script>
 </body>
