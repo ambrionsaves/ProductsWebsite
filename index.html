@@ -1360,7 +1360,7 @@
         function renderProducts() {
             const grid = document.getElementById('productsGrid');
             const productCards = products.map(p => {
-                const stock = stockData[p.id] || 150;
+                const stock = Math.min(stockData[p.id] || 150, 150);
                 const reviews = reviewsData.filter(r => r.product === p.id).length;
                 const avgRating = getAvgRating(p.id);
                 
@@ -1379,9 +1379,9 @@
                                     <span>${avgRating}</span>
                                 </div>
                                 <span>(${reviews})</span>
-                                <div class="product-stock ${stock <= 2 ? 'low' : ''} ${stock === 0 ? 'out' : ''}">
+                                <div class="product-stock ${stock <= 20 ? 'out' : ''} ${stock > 20 && stock <= 50 ? 'low' : ''}">
                                     <span class="dot"></span>
-                                    <span>${stock}/150</span>
+                                    <span>${stock}</span>
                                 </div>
                             </div>
                         </div>
@@ -1413,7 +1413,7 @@
         function renderProductsFiltered(filtered) {
             const grid = document.getElementById('productsGrid');
             const productCards = filtered.map(p => {
-                const stock = stockData[p.id] || 150;
+                const stock = Math.min(stockData[p.id] || 150, 150);
                 const reviews = reviewsData.filter(r => r.product === p.id).length;
                 const avgRating = getAvgRating(p.id);
                 
@@ -1432,9 +1432,9 @@
                                     <span>${avgRating}</span>
                                 </div>
                                 <span>(${reviews})</span>
-                                <div class="product-stock ${stock <= 2 ? 'low' : ''} ${stock === 0 ? 'out' : ''}">
+                                <div class="product-stock ${stock <= 20 ? 'out' : ''} ${stock > 20 && stock <= 50 ? 'low' : ''}">
                                     <span class="dot"></span>
-                                    <span>${stock}/150</span>
+                                    <span>${stock}</span>
                                 </div>
                             </div>
                         </div>
@@ -1448,7 +1448,7 @@
         function showProductDetail(productId) {
             currentProduct = products.find(p => p.id === productId);
             selectedOption = 'free';
-            const stock = stockData[productId] || 150;
+            const stock = Math.min(stockData[productId] || 150, 150);
             const reviews = reviewsData.filter(r => r.product === productId);
             const avgRating = getAvgRating(productId);
             
@@ -1465,9 +1465,9 @@
             // Stock
             const stockEl = document.getElementById('detailStock');
             stockEl.classList.remove('low', 'out');
-            stockEl.querySelector('.count').textContent = `${stock}/150 in stock`;
-            if (stock <= 2) stockEl.classList.add('low');
-            if (stock === 0) stockEl.classList.add('out');
+            stockEl.querySelector('.count').textContent = `${stock} in stock`;
+            if (stock <= 20) stockEl.classList.add('out');
+            else if (stock <= 50) stockEl.classList.add('low');
             
             // Button
             const btn = document.getElementById('detailBtn');
@@ -1561,27 +1561,49 @@
             renderReviews(stars);
         }
 
+        async function updateStock(productId, newStock) {
+            stockData[productId] = newStock;
+            try {
+                await fetch(STOCK_URL, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': STOCK_KEY
+                    },
+                    body: JSON.stringify({
+                        stock: stockData,
+                        reviews: reviewsData
+                    })
+                });
+            } catch (err) {
+                console.log('Failed to update stock');
+            }
+            renderProducts();
+        }
+
         function purchaseProduct() {
             if (!currentProduct) return;
             
-            const stock = stockData[currentProduct.id] || 150;
+            const stock = Math.min(stockData[currentProduct.id] || 150, 150);
             if (stock === 0) {
                 alert('Out of Stock!');
                 return;
             }
             
+            updateStock(currentProduct.id, stock - 1);
             window.open(currentProduct.link, '_blank');
         }
 
         function quickBuy(productId) {
             const product = products.find(p => p.id === productId);
-            const stock = stockData[productId] || 150;
+            const stock = Math.min(stockData[productId] || 150, 150);
             
             if (stock === 0) {
                 alert('Out of Stock!');
                 return;
             }
             
+            updateStock(productId, stock - 1);
             window.open(product.link, '_blank');
         }
 
