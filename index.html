@@ -1224,6 +1224,7 @@
         // API Config
         const STOCK_URL = 'https://api.jsonbin.io/v3/b/69d9cc5f36566621a89edfb6';
         const STOCK_KEY = '$2a$10$b6EM1wf77VGAxFrI/pwIzO7nCLfVSJc18wj9Ac60hcD73wgeZSP76';
+        const MAX_STOCK = 70;
 
         // Products data
         const products = [
@@ -1265,7 +1266,7 @@
         // Reviews data - load from JSONBin or localStorage
         let reviewsData = [];
 
-        let stockData = { external: 150, minecraft: 150, ambrion: 999 };
+        let stockData = { external: 70, minecraft: 70, ambrion: 70 };
         let currentProduct = null;
         let selectedOption = 'free';
         let selectedRating = 0;
@@ -1360,7 +1361,7 @@
         function renderProducts() {
             const grid = document.getElementById('productsGrid');
             const productCards = products.map(p => {
-                const stock = Math.min(stockData[p.id] || 150, 150);
+                const stock = Math.min(stockData[p.id] || MAX_STOCK, MAX_STOCK);
                 const reviews = reviewsData.filter(r => r.product === p.id).length;
                 const avgRating = getAvgRating(p.id);
                 
@@ -1381,7 +1382,7 @@
                                 <span>(${reviews})</span>
                                 <div class="product-stock ${stock <= 20 ? 'out' : ''} ${stock > 20 && stock <= 50 ? 'low' : ''}">
                                     <span class="dot"></span>
-                                    <span>${stock}</span>
+                                    <span>${stock}/${MAX_STOCK}</span>
                                 </div>
                             </div>
                         </div>
@@ -1413,7 +1414,7 @@
         function renderProductsFiltered(filtered) {
             const grid = document.getElementById('productsGrid');
             const productCards = filtered.map(p => {
-                const stock = Math.min(stockData[p.id] || 150, 150);
+                const stock = Math.min(stockData[p.id] || MAX_STOCK, MAX_STOCK);
                 const reviews = reviewsData.filter(r => r.product === p.id).length;
                 const avgRating = getAvgRating(p.id);
                 
@@ -1448,7 +1449,7 @@
         function showProductDetail(productId) {
             currentProduct = products.find(p => p.id === productId);
             selectedOption = 'free';
-            const stock = Math.min(stockData[productId] || 150, 150);
+            const stock = Math.min(stockData[productId] || MAX_STOCK, MAX_STOCK);
             const reviews = reviewsData.filter(r => r.product === productId);
             const avgRating = getAvgRating(productId);
             
@@ -1465,7 +1466,7 @@
             // Stock
             const stockEl = document.getElementById('detailStock');
             stockEl.classList.remove('low', 'out');
-            stockEl.querySelector('.count').textContent = `${stock} in stock`;
+            stockEl.querySelector('.count').textContent = `${stock}/${MAX_STOCK} in stock`;
             if (stock <= 20) stockEl.classList.add('out');
             else if (stock <= 50) stockEl.classList.add('low');
             
@@ -1584,7 +1585,7 @@
         function purchaseProduct() {
             if (!currentProduct) return;
             
-            const stock = Math.min(stockData[currentProduct.id] || 150, 150);
+            const stock = Math.min(stockData[currentProduct.id] || MAX_STOCK, MAX_STOCK);
             if (stock === 0) {
                 alert('Out of Stock!');
                 return;
@@ -1596,7 +1597,7 @@
 
         function quickBuy(productId) {
             const product = products.find(p => p.id === productId);
-            const stock = Math.min(stockData[productId] || 150, 150);
+            const stock = Math.min(stockData[productId] || MAX_STOCK, MAX_STOCK);
             
             if (stock === 0) {
                 alert('Out of Stock!');
