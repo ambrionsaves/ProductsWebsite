@@ -217,6 +217,13 @@
             box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.35);
         }
 
+        .btn-primary:disabled {
+            background: #444;
+            color: #888;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
         .main {
             padding-top: 96px;
             padding-bottom: 80px;
@@ -892,6 +899,14 @@
             display: none;
         }
 
+        .cooldown-display {
+            color: var(--warning);
+            font-size: 13px;
+            text-align: center;
+            margin-top: 8px;
+            min-height: 20px;
+        }
+
         /* Gate */
         .gate-overlay {
             position: fixed;
@@ -1001,13 +1016,17 @@
         <div class="gate-container">
             <h1 class="gate-title">Welcome to Ambrion</h1>
             <p class="gate-subtitle">Verify you are human to continue</p>
-            <div class="luarmor-gate">
+            <div class="luarmor-gate" id="gateCaptcha">
+                <div id="hcaptcha-gate" class="h-captcha" data-sitekey="23d8438e-0970-45e4-ae2e-5bf2f06aa228"></div>
+            </div>
+            <div class="luarmor-gate hidden" id="gateLoading">
                 <div class="luarmor-spinner"></div>
                 <p class="luarmor-status" id="gateStatus">Verifying...</p>
                 <p class="luarmor-substatus">This may take a few seconds</p>
             </div>
         </div>
     </div>
+    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
 
     <div class="bg">
         <div class="bg-gradient"></div>
@@ -1154,8 +1173,7 @@
                 </div>
             </div>
             <textarea id="reviewText" placeholder="Your review..." required maxlength="200"></textarea>
-            <div id="hcaptcha-container" class="h-captcha" data-sitekey="23d8438e-0970-45e4-ae2e-5bf2f06aa228"></div>
-            <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+            <p id="cooldownDisplay" class="cooldown-display"></p>
             <button type="submit" class="btn btn-primary" id="submitReviewBtn">Submit Review</button>
             <p class="form-success" id="formSuccess">Review submitted successfully!</p>
             <p class="form-error" id="formError">Failed to submit review. Please try again.</p>
@@ -1250,7 +1268,6 @@
         let stockData = { external: 150, minecraft: 150, ambrion: 999 };
         let currentProduct = null;
         let selectedOption = 'free';
-        let hCaptchaChecked = false;
         let selectedRating = 0;
 
         // Gate verification
@@ -1260,8 +1277,28 @@
             document.getElementById('gateOverlay').classList.add('hidden');
         }
 
-        async function verifyHuman() {
-            if (siteVerified) return;
+        let gateCaptchaToken = null;
+
+        function initGateCaptcha() {
+            const checkHCaptcha = setInterval(() => {
+                if (typeof hcaptcha !== 'undefined') {
+                    clearInterval(checkHCaptcha);
+                    hcaptcha.render('hcaptcha-gate', {
+                        sitekey: '23d8438e-0970-45e4-ae2e-5bf2f06aa228',
+                        callback: function(token) {
+                            gateCaptchaToken = token;
+                            startLuarmorLoading();
+                        }
+                    });
+                }
+            }, 100);
+        }
+
+        async function startLuarmorLoading() {
+            if (!gateCaptchaToken) return;
+            
+            document.getElementById('gateCaptcha').classList.add('hidden');
+            document.getElementById('gateLoading').classList.remove('hidden');
             
             const statusEl = document.getElementById('gateStatus');
             const challenges = ['Verifying...', 'Checking browser fingerprint', 'Analyzing network patterns', 'Validating session', 'Computing proof-of-work', 'Verified!'];
@@ -1277,7 +1314,9 @@
         }
 
         window.onload = function() {
-            setTimeout(verifyHuman, 500);
+            if (!siteVerified) {
+                initGateCaptcha();
+            }
             fetchStock();
             renderProducts();
             renderReviews();
@@ -1611,22 +1650,9 @@
 
         // Review Form
         function initReviewForm() {
-            // Check for hCaptcha
-            const checkHCaptcha = setInterval(() => {
-                if (typeof hcaptcha !== 'undefined') {
-                    clearInterval(checkHCaptcha);
-                    hcaptcha.render('hcaptcha-container', {
-                        sitekey: '23d8438e-0970-45e4-ae2e-5bf2f06aa228',
-                        callback: function(token) {
-                            hCaptchaChecked = true;
-                        },
-                        'expired-callback': function() {
-                            hCaptchaChecked = false;
-                        }
-                    });
-                }
-            }, 100);
-
+            updateCooldownDisplay();
+            setInterval(updateCooldownDisplay, 1000);
+            
             document.getElementById('reviewForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 
@@ -1635,20 +1661,12 @@
                     return;
                 }
 
-                if (!hCaptchaChecked) {
-                    alert('Please complete the captcha');
+                if (isCooldownActive()) {
+                    const remaining = getCooldownRemaining();
+                    const minutes = Math.floor(remaining / 60000);
+                    const seconds = Math.floor((remaining % 60000) / 1000);
+                    alert(`Please wait ${minutes}m ${seconds}s before submitting another review.`);
                     return;
-                }
-
-                const lastReviewTime = localStorage.getItem('ambrion_last_review');
-                if (lastReviewTime) {
-                    const elapsed = Date.now() - parseInt(lastReviewTime);
-                    const cooldownMs = 10 * 60 * 1000; // 10 minutes
-                    if (elapsed < cooldownMs) {
-                        const remaining = Math.ceil((cooldownMs - elapsed) / 1000 / 60);
-                        alert(`Please wait ${remaining} minute(s) before submitting another review.`);
-                        return;
-                    }
                 }
 
                 const nameInput = document.getElementById('reviewName').value.trim();
@@ -1677,7 +1695,7 @@
                 };
                 
                 reviewsData.unshift(newReview);
-                localStorage.setItem('ambrion_last_review', Date.now().toString());
+                setCooldown();
                 renderReviews();
                 renderProducts();
                 
@@ -1685,8 +1703,6 @@
                 document.getElementById('reviewForm').reset();
                 selectedRating = 0;
                 updateStarColors();
-                hcaptcha.reset();
-                hCaptchaChecked = false;
                 
                 if (currentProduct) {
                     const reviewProductSelect = document.getElementById('reviewProduct');
@@ -1699,6 +1715,72 @@
                     document.getElementById('formSuccess').style.display = 'none';
                 }, 3000);
             });
+        }
+
+        function getCooldownHash(timestamp) {
+            return btoa(timestamp + 'ambrion_secret_2024').split('').reverse().join('');
+        }
+
+        function isCooldownActive() {
+            const stored = localStorage.getItem('ambrion_last_review_data');
+            if (!stored) return false;
+            
+            try {
+                const data = JSON.parse(stored);
+                const elapsed = Date.now() - data.timestamp;
+                const cooldownMs = 10 * 60 * 1000;
+                
+                // Verify hash hasn't been tampered
+                const expectedHash = getCooldownHash(data.timestamp);
+                if (data.hash !== expectedHash) {
+                    localStorage.removeItem('ambrion_last_review_data');
+                    return false;
+                }
+                
+                return elapsed < cooldownMs;
+            } catch {
+                return false;
+            }
+        }
+
+        function setCooldown() {
+            const timestamp = Date.now();
+            const hash = getCooldownHash(timestamp);
+            localStorage.setItem('ambrion_last_review_data', JSON.stringify({ timestamp, hash }));
+        }
+
+        function getCooldownRemaining() {
+            const stored = localStorage.getItem('ambrion_last_review_data');
+            if (!stored) return 0;
+            
+            try {
+                const data = JSON.parse(stored);
+                const expectedHash = getCooldownHash(data.timestamp);
+                if (data.hash !== expectedHash) return 0;
+                
+                const elapsed = Date.now() - data.timestamp;
+                const cooldownMs = 10 * 60 * 1000;
+                return Math.max(0, cooldownMs - elapsed);
+            } catch {
+                return 0;
+            }
+        }
+
+        function updateCooldownDisplay() {
+            const display = document.getElementById('cooldownDisplay');
+            const submitBtn = document.getElementById('submitReviewBtn');
+            
+            const remaining = getCooldownRemaining();
+            
+            if (remaining > 0) {
+                const minutes = Math.floor(remaining / 60000);
+                const seconds = Math.floor((remaining % 60000) / 1000);
+                display.textContent = `Next review in: ${minutes}m ${seconds}s`;
+                submitBtn.disabled = true;
+            } else {
+                display.textContent = '';
+                submitBtn.disabled = false;
+            }
         }
     </script>
 </body>
